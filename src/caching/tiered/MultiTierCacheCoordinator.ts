@@ -80,5 +80,14 @@ export class MultiTierCacheCoordinator<V = any> {
     } finally {
       this.isWriteBehindRunning = false;
     }
+
+    try {
+      while (this.writeBehindQueue.length > 0) {
+        const item = this.writeBehindQueue.shift()!;
+        await this.l2.put(item.key, item.value);
+      }
+    } finally {
+      this.isWriteBehindRunning = false;
+    }
   }
 }
